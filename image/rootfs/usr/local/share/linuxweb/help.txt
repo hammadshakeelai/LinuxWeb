@@ -20,7 +20,8 @@ Running code
 PostgreSQL
   rc-service postgresql setup    create the database (once)
   rc-service postgresql start    start it
-  psql -U postgres               connect
+  su -s /bin/sh -c 'cd / && psql' postgres
+                                 connect as the postgres OS user
 
 Networking
   The Network button in the toolbar shows Online or Offline.

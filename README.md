@@ -1,58 +1,63 @@
-<p align="center"><a href="https://hammadshakeelai.github.io/LinuxWeb/"><img src="docs/banner.png" alt="LinuxWeb: real Alpine Linux in your browser tab" width="100%"></a></p>
+[![LinuxWeb — A Linux machine that lives in a tab.](docs/spotlight/cover.png)](https://hammadshakeelai.github.io/LinuxWeb/)
 
-**Try it:** https://hammadshakeelai.github.io/LinuxWeb/
+![Alpine 3.21 · v86 · Browser systems](docs/spotlight/badges.svg)
 
-LinuxWeb runs real Alpine Linux 3.21 in your browser with the [v86](https://github.com/copy/v86) emulator. Nothing to install, and nothing you do can touch your own computer.
+# LinuxWeb
 
-<p align="center"><img src="docs/screenshot.png" alt="LinuxWeb showing the help tour in its terminal" width="100%"></p>
+Type a command in a real Alpine shell, close the tab, then come back to your files. LinuxWeb runs the guest through v86 and keeps its home directory in browser storage.
 
-## What you get
+**[Boot Alpine](https://hammadshakeelai.github.io/LinuxWeb/)** · [Local setup](#local-setup) · [Architecture](#architecture) · [Full guide](GUIDE.md)
 
-- bash, zsh and fish; nano, vim, Neovim, micro and Midnight Commander.
-- gcc, g++, make, nasm, gdb, valgrind, cmake, meson and ninja for C, C++ and assembly.
-- Python with pip, Node.js with npm, Lua, SQLite, jq and PostgreSQL 17.
-- curl, wget, ssh, git, dig, ip, traceroute, nmap, netcat, whois and the w3m text browser.
-- btop, bat, ripgrep, fd, fzf, eza, tmux, fastfetch, and cmatrix, sl and figlet for fun.
-- `apt`, `apt-get`, `pacman` and `snap` translate to Alpine's `apk`, and a missing command tells you which package provides it.
-- Type `help` for a short tour. **Full screen** makes the terminal fill your screen.
+[![The Alpine terminal after startup, with networking offline.](docs/spotlight/preview.png)](https://hammadshakeelai.github.io/LinuxWeb/)
 
-## Networking
+_The Alpine terminal after startup, with networking offline._
 
-Linux reaches the internet through a relay, a small server that forwards its connections. Press **Network**, enter a relay address such as `wisps://relay.example.com/`, and press **Save and reload**. Online, `apk add`, `pip install`, `npm install`, `git clone`, `curl` and `ssh` work.
+## Two kinds of persistence
 
-To run your own relay, see [`relay/README.md`](relay/README.md).
+Create a small file in `/root` and reload. Then use **Save machine** to capture a running session. The home directory preserves files. A machine snapshot also preserves the guest’s running state.
 
-Linux's internet traffic goes through the relay you choose. HTTPS stays encrypted, but the relay sees which addresses and ports you connect to. DNS lookups go to Cloudflare.
-
-## What is saved
-
-- **Your home folder (`/root`) is saved in this browser automatically** and restored on your next visit.
-- **Packages you install are reinstalled on your next visit** once you're online.
-- Other changes outside `/root` reset on your next visit.
-- **Save machine** keeps everything, including open programs. You can keep up to 5 saves and download them.
-- Saves live in this browser only. Clearing site data removes them.
-
-## Not included
-
-- No incoming connections: servers you start are reachable only from inside the VM.
-- No UDP other than DNS, and `ping` only reaches the virtual router.
-- No systemd, so no snaps.
-
-## Development
-
-Requires Node 24. Building the Linux image also needs Docker, Python 3 with `zstandard`, and `zstd` (Linux or WSL).
-
-```bash
-npm install
-npm run image                 # build and test the Linux image into image/out
-npm run dev                   # http://localhost:5173/LinuxWeb/
-npm test                      # unit tests
-npm run build && npm run test:e2e
-node relay/server.ts          # a local relay: use wisp://127.0.0.1:8080/ in the Network dialog
+```sh
+cat /etc/alpine-release
+echo "hello from Alpine" > /root/hello.txt
+cat /root/hello.txt
 ```
 
-The designs and the plans they were built from are in `docs/superpowers/`.
+> The guest starts offline. A relay is optional and can see forwarded traffic. Use a trusted relay and leave credentials out of shared browser profiles. Clearing site data can remove local saves.
 
-## License
+## Local setup
 
-MIT. See `THIRD_PARTY_NOTICES.md` for v86, SeaBIOS, xterm.js, Alpine Linux packages, and wisp-js.
+Node 24, Docker and Python 3 with zstandard, plus zstd on Linux or WSL.
+
+```sh
+npm install
+npm run image
+npm run dev
+```
+
+<details>
+<summary>Run a project check</summary>
+
+```sh
+npm test
+```
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Browser terminal"] --> B["v86 emulator"] --> C["Alpine guest"] --> D["Home storage"]
+    C -->|Optional| E[Network relay]
+    style B fill:#93ffa6,color:#102032,stroke:#516172
+```
+
+| Follow the implementation | Source |
+|---|---|
+| Guest lifecycle | [`src/emulator.ts`](src/emulator.ts) |
+| Home persistence | [`src/home.ts`](src/home.ts) |
+| Relay connection | [`src/network.ts`](src/network.ts) |
+
+---
+
+[Full technical guide](GUIDE.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
