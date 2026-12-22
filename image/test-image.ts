@@ -137,7 +137,7 @@ pass("node runs");
 
 // The marker prints whether the commands worked or not, so a failure shows the logs right away.
 const pgOut = await run(
-  "rc-service postgresql setup >/tmp/pg.out 2>&1 && rc-service postgresql start >>/tmp/pg.out 2>&1 && psql -U postgres -tAc 'select 20+22' && rc-service postgresql stop >>/tmp/pg.out 2>&1; echo PSQL-STATUS-$?-END$((20+22))",
+  "rc-service postgresql setup >/tmp/pg.out 2>&1 && rc-service postgresql start >>/tmp/pg.out 2>&1 && su -s /bin/sh -c \"cd / && psql -tAc 'select 20+22'\" postgres && rc-service postgresql stop >>/tmp/pg.out 2>&1; echo PSQL-STATUS-$?-END$((20+22))",
   "END42",
   900_000,
 );
